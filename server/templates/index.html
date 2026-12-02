@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remote File Explorer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='script.js') }}"></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="marca"><span class="simbolo" aria-hidden="true">▦</span><div><h1>Remote File Explorer</h1><p>Explorador de arquivos remoto · Sistemas Operacionais</p></div></div>
+    <div id="conta" hidden><span id="nome-usuario"></span><button id="sair" class="secundario">Sair</button></div>
+  </header>
+  <main>
+    <div id="aviso" role="status" aria-live="polite" hidden></div>
+    <section id="entrada" class="cartao entrada" hidden>
+      <span class="etiqueta">ACESSO AUTORIZADO</span>
+      <h2>Seus arquivos, conectados.</h2>
+      <p>Entre para acessar os computadores, discos e pastas compartilhados com você.</p>
+      <form id="formulario-login">
+        <label>Usuário<input name="usuario" autocomplete="username" required maxlength="50"></label>
+        <button type="submit">Entrar</button>
+      </form>
+      <p class="ajuda">No primeiro uso, crie o administrador no terminal do servidor.</p>
+    </section>
+    <section id="painel" hidden>
+      <div class="titulo-secao"><div><span class="etiqueta">ÁREA DE TRABALHO</span><h2>Computadores</h2></div><button id="atualizar-computadores" class="secundario">Atualizar</button></div>
+      <div id="computadores" class="computadores"></div>
+      <section id="explorador" class="cartao" hidden>
+        <div class="titulo-secao"><div><span class="etiqueta" id="permissao-atual"></span><h2 id="titulo-arquivos">Arquivos</h2></div><button id="atualizar-arquivos" class="secundario">Atualizar pasta</button></div>
+        <label class="seletor-compartilhamento">Compartilhamento<select id="compartilhamento" aria-label="Compartilhamento autorizado no computador"></select></label>
+        <p id="aviso-leitura" class="aviso-leitura" hidden>🔒 Compartilhamento somente leitura definido pelo dono do computador: é possível navegar, pesquisar e baixar, mas não enviar, renomear, mover, copiar ou excluir.</p>
+        <nav id="caminho" aria-label="Caminho da pasta"></nav>
+        <div class="ferramentas">
+          <button id="voltar" class="secundario">← Voltar</button>
+          <button id="nova-pasta" data-escrita>+ Nova pasta</button>
+          <button id="enviar-arquivo" data-escrita>↑ Enviar arquivo</button>
+          <input id="arquivo-upload" type="file" hidden>
+          <form id="formulario-pesquisa"><input name="consulta" aria-label="Pesquisar por nome" placeholder="Pesquisar nesta pasta e subpastas" maxlength="100" required><button class="secundario" type="submit">Pesquisar</button></form>
+        </div>
+        <section id="transferencia" class="transferencia" aria-live="polite" hidden>
+          <div class="transferencia-topo"><strong id="transferencia-titulo"></strong>
+            <span><button id="transferencia-retomar" type="button" class="secundario controle-transferencia" hidden>Retomar envio</button>
+            <button id="transferencia-cancelar" type="button" class="perigo controle-transferencia">Cancelar</button>
+            <button id="transferencia-fechar" type="button" class="secundario controle-transferencia" hidden>Fechar</button></span></div>
+          <progress id="transferencia-progresso" max="1"></progress>
+          <p id="transferencia-detalhe"></p>
+        </section>
+        <p id="resumo-arquivos" class="ajuda" aria-live="polite"></p>
+        <div id="paginacao" class="paginacao" hidden><button id="pagina-anterior" type="button" class="secundario">← Página anterior</button><span id="pagina-texto"></span><button id="pagina-proxima" type="button" class="secundario">Próxima página →</button></div>
+        <div class="tabela-rolagem"><table><thead><tr><th>Nome</th><th>Tamanho</th><th>Modificado</th><th>Ações</th></tr></thead><tbody id="arquivos"></tbody></table></div>
+        <p class="ajuda">Acesso restrito aos compartilhamentos autorizados no próprio computador, respeitando as permissões do Windows. Arquivos são transferidos em blocos binários de 4 MiB (até 1 GiB por padrão), com conferência SHA-256. Arquivos existentes não são substituídos.</p>
+      </section>
+      <section id="administracao" class="cartao" hidden>
+        <div class="titulo-secao"><div><span class="etiqueta">ADMINISTRAÇÃO</span><h2>Acessos e atividade</h2></div></div>
+        <div class="colunas">
+          <div><h3>Autorizar um computador</h3><p>Gere um código de uso único, válido por 10 minutos, e informe-o no agente.</p><button id="gerar-convite">Gerar código de cadastro</button><output id="convite"></output></div>
+          <form id="formulario-usuario"><h3>Criar usuário</h3><label>Nome<input name="nome" required minlength="3" maxlength="50" autocomplete="off"></label><label>Perfil<select name="perfil"><option value="user">Usuário com permissões por computador</option><option value="admin">Administrador</option></select></label><button type="submit">Criar usuário</button></form>
+          <form id="formulario-permissao"><h3>Definir acesso</h3><label>Usuário<select name="usuario" id="usuarios-permissao" required></select></label><label>Computador<select name="agente" id="agentes-permissao" required></select></label><label>Nível<select name="nivel"><option value="read">Leitura e download</option><option value="write">Leitura e edição</option><option value="none">Remover acesso</option></select></label><button type="submit">Salvar permissão</button></form>
+        </div>
+        <details id="detalhes-auditoria"><summary>Consultar auditoria · últimos 200 eventos</summary><button id="atualizar-auditoria" class="secundario">Atualizar registros</button><div class="tabela-rolagem"><table><thead><tr><th>Data</th><th>Responsável</th><th>Ação</th><th>Detalhe / computador</th></tr></thead><tbody id="auditoria"></tbody></table></div></details>
+      </section>
+    </section>
+  </main>
+  <footer>Projeto acadêmico · Python + Flask + SQLite · Cliente → Servidor ← Agente</footer>
+</body>
+</html>

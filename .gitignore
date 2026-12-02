@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+server/data/
+agent/agent_config.json
+*.db*
+*.pem
+*.key
+.env
+build/
+dist/
+*.spec
+instalador/saida/
+VALIDACAO.md
